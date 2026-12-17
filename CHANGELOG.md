@@ -1,6 +1,10 @@
 [customdata]: https://docs.kameleoon.com/developer-docs/sdks/mobile-sdks/flutter-sdk#customdata
 
 # Changelog
+## 3.13.1 - 2026-12-17
+### Bug fixes
+* Fixed [`runWhenReady`](https://docs.kameleoon.com/developer-docs/sdks/mobile-sdks/flutter-sdk#runwhenready) marking the SDK as ready when its initialization failed or timed out: the callback (after a timeout, the other pending callbacks) received `true`, and the following SDK calls failed. The callback now receives `false`, and a later `runWhenReady` call retries a failed initialization. (Only Web)
+
 ## 3.13.0 - 2026-12-17
 
 > [!CAUTION]
