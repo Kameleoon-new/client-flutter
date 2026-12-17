@@ -1,6 +1,39 @@
 [customdata]: https://developers.kameleoon.com/feature-management-and-experimentation/mobile-sdks/flutter-sdk/#customdata
 
 # Changelog
+## 3.13.0 - 2026-12-17
+
+> [!CAUTION]
+> This version supports iOS only through [Swift Package Manager](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers) and no longer has a podspec. The CocoaPods trunk [switched to read-only mode](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) on December 2, 2026 and no longer accepts new versions, so the iOS SDK 4.31.0 and later are not published to CocoaPods. Version **3.12.0** is the last one that supports CocoaPods; it and earlier versions remain installable. If Swift Package Manager is turned off in your Flutter configuration, [turn it on](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-turn-on-swift-package-manager): otherwise Flutter stops with an error saying that `kameleoon_client_flutter` is only compatible with Swift Package Manager, for a build on any platform when the project has an iOS app.
+
+> [!WARNING]
+> If you are upgrading from version **3.12.0** or earlier and provide a default data file with the `defaultDataFile` parameter, replace it with a data file of version 4, available at `https://sdk-config.kameleoon.eu/v4/<siteCode>`. A data file of an earlier version is ignored.
+
+### Features
+* Upgraded Flutter SDK to use [`iOS SDK 4.31.0`](https://github.com/Kameleoon/client-swift/blob/main/CHANGELOG.md#4310---2026-12-16) / [`Android SDK 4.30.1`](https://github.com/Kameleoon/client-android/blob/main/CHANGELOG.md#4301---2026-12-16) / [`JS/TS SDK 4.30.0`](https://github.com/Kameleoon/client-js/blob/main/CHANGELOG.md#4300-2026-12-16)
+* Switched to version 4 of the SDK configuration, where the targeting conditions of a segment form a tree of nested `AND` / `OR` groups.
+  - A configuration of an earlier version is not supported. If you provide a default data file with the `defaultDataFile` parameter, replace it with a data file of version 4: a data file of an earlier version is ignored.
+  - A configuration stored by an earlier SDK version is discarded for the same reason. On the first launch after the update, the SDK is ready only when a new configuration is fetched, or at once if a default data file of version 4 is provided.
+* Reduced the default configuration refresh interval (`refreshIntervalMinutes`) from 60 to 5 minutes.
+* Added the `fetchPolicy` parameter to [`getRemoteVisitorData`](https://developers.kameleoon.com/feature-management-and-experimentation/mobile-sdks/flutter-sdk#getremotevisitordata). It allows skipping the request to the Data API when remote visitor data was already fetched for the visitor. A skipped call returns an empty list. The filter is not taken into account: a call is skipped even if the visitor's previous fetch used another filter. Available policies:
+  - `FetchPolicy.always()`: fetches on every call. This is the default.
+  - `FetchPolicy.perSession()`: fetches once per visitor session. A new session starts after 30 minutes without activity.
+  - `FetchPolicy.maxAge(Duration)`: fetches only if the previous fetch in the current session is older than the given duration.
+* Raised the minimum supported iOS version to 15.0, as required by the iOS SDK 4.31.0: starting April 2027, apps uploaded to App Store Connect must [target iOS 15 or later](https://developer.apple.com/app-store/submitting/). (Only iOS)
+* The Cookie targeting condition now supports the "without taking the name into account" operator. (Only Web)
+### Bug fixes
+* Fixed the `defaultDataFile` parameter of the configuration being ignored on the web: it is now passed to the JS SDK. (Only Web)
+* Fixed an issue where an excluded targeting condition was met when its type was unknown to the SDK or its parameters were invalid (for example, an operator unknown to the SDK). Such a condition is now never met.
+* Fixed an issue where an excluded targeting condition was met when the SDK could not evaluate it. This applies to a condition with an invalid value (for example, an invalid regular expression), and to a condition that refers to a segment or a feature flag that cannot itself be evaluated. Such a condition is now not met when the value or the reference is needed for the visitor.
+* Fixed an issue where the **Exclusive Campaign** targeting condition was not met for a visitor who had already been assigned a variation of the experiment being evaluated. (Only iOS)
+* Fixed crashes caused by custom data with a `null` value in the evaluation of a Custom data targeting condition with the "contains" or "regular expression" operator, and when such custom data was used for bucketing or as the mapping identifier. A `null` value is now ignored, also when the custom data is restored from the device storage. (Only Android)
+* Fixed an issue where a targeting condition with an invalid version threw an error from the feature flag evaluation methods. Such a condition is now not met and an error is logged. (Only Web)
+* Fixed the Custom data condition with a number operator or a range reading an empty value as `0`. Such a value is now skipped as a non-numeric one. (Only Web)
+* Fixed an issue where a `null` value of custom data or of a cookie made the Custom data or Cookie targeting condition fail, or matched a regular expression as the text `null`. Such a value is now ignored. (Only Web)
+* Fixed the Page URL, Page title and Previous page targeting conditions taking a page viewed in an earlier visit as the latest one after `getRemoteVisitorData`. (Only Web)
+* Fixed a cookie value containing `=` being cut at it (for example, `token=abc=def` was read as `abc`) in the Cookie targeting condition. (Only Web)
+* Fixed the data of a visitor being lost when the size limit of a tracking request was reached. A visitor is now always sent with all of its data. The limit is now 2MB per request. (Only Web)
+
 ## 3.12.0 - 2026-11-23
 ### Features
 * Upgraded Flutter SDK to use [`iOS SDK 4.30.0`](https://github.com/Kameleoon/client-swift/blob/main/CHANGELOG.md#4300---2026-11-23) / [`Android SDK 4.29.0`](https://github.com/Kameleoon/client-android/blob/main/CHANGELOG.md#4290---2026-11-23) / [`JS/TS SDK 4.28.0`](https://github.com/Kameleoon/client-js/blob/main/CHANGELOG.md#4280-2026-11-23)
